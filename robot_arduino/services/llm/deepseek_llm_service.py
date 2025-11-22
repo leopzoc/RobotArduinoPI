@@ -65,7 +65,7 @@ if __name__ == "__main__":
     print("=== TEST DEEPSEEK LLM ===")
 
     # ⚠️ METTI QUI LA TUA DEEPSEEK API KEY
-    API_KEY = "sk-39b94588f73f45e38a1b73f05c0426c2"
+    API_KEY = ""
 
     llm = DeepSeekLLMService(api_key=API_KEY, model="deepseek-chat")
 

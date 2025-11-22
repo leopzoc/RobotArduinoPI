@@ -156,8 +156,8 @@ if __name__ == "__main__":
     from robot_arduino.model.enums import VoiceMood
 
     # MOLTO IMPORTANTE: qui metti la chiave, NON dentro os.getenv(...)
-    API_KEY = "7fbf39654f4034e31f75fba912782b8e501e8ff37775a7fad46df00c147806c5"       # oppure lascia None e usa la variabile d'ambiente ELEVENLABS_API_KEY
-    VOICE_ID = "sKbNSlHXq99bttvf8rRF"         # la voce italiana che hai scelto
+    API_KEY = ""       # oppure lascia None e usa la variabile d'ambiente ELEVENLABS_API_KEY
+    VOICE_ID = ""         # la voce italiana che hai scelto
 
     tts = ElevenLabsTTSService(
         api_key=API_KEY,
