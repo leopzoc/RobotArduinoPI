@@ -62,6 +62,10 @@ def main():
         robot.do_sad()
         time.sleep(2)
 
+        print("Sad Joy")
+        robot._send_char('J')
+        time.sleep(2)
+
         print("\nTest Complete. Returning to Standby.")
         robot.set_standby()
         robot.set_face_neutral()

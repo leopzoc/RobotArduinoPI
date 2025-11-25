@@ -67,6 +67,9 @@ class RobotClient:
         """
         self._send_char(mode.value)
 
+    def setChar(self, c: str):
+        self._send_char(c)
+
     def set_standby(self):
         self.set_mode(RobotMode.STANDBY)
 
@@ -118,3 +121,10 @@ class RobotClient:
     def do_sad(self):
         """Movimento 'deluso' (guarda in basso + no)."""
         self._send_char("D")
+
+if __name__ == "__main__":
+    leo = RobotClient()
+    leo.connect()
+    leo.set_face_angry()
+    leo.do_yes()
+
