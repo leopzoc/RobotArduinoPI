@@ -119,12 +119,16 @@ class RobotClient:
         self._send_char("N")
 
     def do_sad(self):
-        """Movimento 'deluso' (guarda in basso + no)."""
+        """Movimento 'deluso' (guarda in su + no)."""
         self._send_char("D")
+
+    def do_joy(self):
+        """Movimento felice (guarda in alto e basso + si + no)."""
+        self._send_char("J")
 
 if __name__ == "__main__":
     leo = RobotClient()
     leo.connect()
     leo.set_face_angry()
-    leo.do_yes()
+    leo.do_joy()
 

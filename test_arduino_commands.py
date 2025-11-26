@@ -44,6 +44,8 @@ def main():
         run_test("Yes (Nod)", client.do_yes, delay=3.0) 
         run_test("No (Shake)", client.do_no, delay=3.0)
         run_test("Sad (Look Down)", client.do_sad, delay=4.0)
+        run_test("joy (look happy)", client.do_joy, delay=4.0)
+
 
         print("\n--- Test Complete ---")
         # Return to neutral state
@@ -59,4 +61,15 @@ def main():
         print("Connection closed.")
 
 if __name__ == "__main__":
-    main()
+
+    while True:
+        client = RobotClient()
+        client.connect()
+        a = str(input())
+
+        dictROB = {
+            "H" : 'H',
+            "J": 'J',
+            "S" : 'B'
+        }
+        client._send_char(dictROB.get(a))
