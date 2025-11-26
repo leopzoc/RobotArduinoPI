@@ -5,7 +5,7 @@ from robot_arduino.model.enums import RobotMode
 def main():
     print("--- Robot Test Script ---")
     # Change COM port if necessary
-    robot = RobotClient(port="COM5") 
+    robot = RobotClient(port="/dev/ttyACM0") 
     
     try:
         print("Connecting...")

@@ -38,7 +38,7 @@ if __name__ == "__main__":
     class MockBrain:
         def __init__(self):
             print(">> Init MockBrain")
-            self.robot_client = RobotClient(port="COM5") # Prova a connettersi davvero
+            self.robot_client = RobotClient(port="/dev/ttyACM0") # Prova a connettersi davvero
             try:
                 self.robot_client.connect()
             except Exception as e:

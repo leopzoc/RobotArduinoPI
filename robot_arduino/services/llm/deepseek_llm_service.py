@@ -71,14 +71,14 @@ if __name__ == "__main__":
     llm = DeepSeekLLMService(api_key=API_KEY, model="deepseek-chat")
 
 
-while True:
-    user_input = input("scrivi:")
+    while True:
+        user_input = input("scrivi:")
 
-    print("Invio al modello DeepSeek...")
-    result = llm.generate_reply(user_input)
+        print("Invio al modello DeepSeek...")
+        result = llm.generate_reply(user_input)
 
-    if result is None:
-        print("❌ Nessuna risposta (errore)")
-    else:
-        print("\n=== RISPOSTA ===")
-        print(json.dumps(result, indent=4, ensure_ascii=False))
+        if result is None:
+            print("❌ Nessuna risposta (errore)")
+        else:
+            print("\n=== RISPOSTA ===")
+            print(json.dumps(result, indent=4, ensure_ascii=False))

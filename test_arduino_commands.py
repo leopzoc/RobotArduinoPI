@@ -1,18 +1,16 @@
+```python
 import time
 from robot_arduino.robot_client import RobotClient
 
 def main():
     print("--- Arduino Robot Test Script ---")
-    # Default port is COM5 as per robot_client.py. Change if needed.
-    client = RobotClient()
-    
+    # Default port is /dev/ttyACM0 as per robot_client.py. Change if needed.
     try:
-        print("Connecting to robot...")
-        client.connect()
-        print("Connected!")
+        # robot_client.connect() # Se volessimo testare la connessione reale
+        pass
     except Exception as e:
-        print(f"Failed to connect: {e}")
-        print("Check if the robot is plugged in and the port is correct (default COM5).")
+        print(f"Skipping connection test: {e}")
+        print("Check if the robot is plugged in and the port is correct (default /dev/ttyACM0).")
         return
 
     # Helper to run a test

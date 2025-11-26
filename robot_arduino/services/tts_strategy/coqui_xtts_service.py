@@ -159,12 +159,12 @@ if __name__ == "__main__":
 
     # Se hai un file con la tua voce (3–6 sec), mettilo qui.
     # Altrimenti lascia None per usare la voce di default del modello.
-    speaker_path = None  # es: "/percorso/al/tuo_speaker.wav"
+    speaker_path = "/home/p_leonardo_c/Scrivania/RobotArduinoPI/resources/voce_robot.wav"  # es: "/percorso/al/tuo_speaker.wav"
 
     tts = CoquiXTTSService(
         language="it-IT",
-        speaker_wav=speaker_path,
-        device="cpu",   # oppure "cuda" se hai GPU
+        default_speaker_wav=speaker_path,
+        device="cuda",   # oppure "cuda" se hai GPU
     )
 
     tts.speak("Ciao, questa è una prova neutra.", VoiceMood.NEUTRAL)

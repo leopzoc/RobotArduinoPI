@@ -16,7 +16,7 @@ class RobotClient:
     - espone metodi ad alto livello per cambiare stato e fare gesture.
     """
 
-    def __init__(self, port: str = "COM5", baudrate: int = 115200):
+    def __init__(self, port: str = "/dev/ttyACM0", baudrate: int = 115200):
         self.port = port
         self.baudrate = baudrate
         self.ser: serial.Serial | None = None
