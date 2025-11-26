@@ -126,6 +126,58 @@ class RobotClient:
         """Movimento felice (guarda in alto e basso + si + no)."""
         self._send_char("J")
 
+    def do_strong_yes(self):
+        """Movimento 'sì' forte."""
+        self._send_char("y")
+
+    def do_strong_no(self):
+        """Movimento 'no' forte."""
+        self._send_char("n")
+
+    # ----------------- Calibrazione / Stepper -----------------
+
+    def calibrate_right(self):
+        """Muove lo stepper di +100 step (calibrazione)."""
+        self._send_char("a")
+
+    def calibrate_left(self):
+        """Muove lo stepper di -100 step (calibrazione)."""
+        self._send_char("d")
+
+    def set_stepper_center(self):
+        """Imposta la posizione corrente come CENTRO (0)."""
+        self._send_char("C")
+
+    def unset_stepper_center(self):
+        """Rimuove la calibrazione del centro."""
+        self._send_char("c")
+
+    # ----------------- System / Extra -----------------
+
+    def set_error_mode(self):
+        """Modalità errore (lampeggio rosso)."""
+        self._send_char("X")
+
+    def set_turnoff_mode(self):
+        """Spegne i LED (Turnoff)."""
+        self._send_char("o")
+
+    def toggle_face_display(self):
+        """Accende/Spegne il display della faccia."""
+        self._send_char("1")
+
+    def reboot_arduino(self):
+        """Riavvia Arduino (Soft Reset)."""
+        self._send_char("R")
+
+    def turn_ring_off(self):
+        """Spegne il LED ring (comando '2')."""
+        self._send_char("2")
+
+    def turn_ring_on(self):
+        """Accende il LED ring (comando '3')."""
+        self._send_char("3")
+
 if __name__ == "__main__":
     leo = RobotClient()
     leo.connect()

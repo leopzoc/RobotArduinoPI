@@ -35,7 +35,8 @@ Devi SEMPRE rispondere con ESATTAMENTE questo JSON:
 {
   "text": "<testo che dirai a voce all'utente>",
   "mood": "HAPPY" | "SAD" | "ANGRY" | "NEUTRAL",
-  "gesture": "YES" | "NO" | "SAD" | null
+  "face": "HAPPY" | "SAD" | "ANGRY" | "NEUTRAL" | "SURPRISE" | "LOVE",
+  "gesture": "YES" | "NO" | "SAD" | "JOY" | "STRONG_YES" | "STRONG_NO" | null
 }
 
 Regole fisse:

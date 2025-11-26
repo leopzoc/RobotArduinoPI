@@ -18,6 +18,8 @@ class ThinkingState(BrainState):
     def on_enter(self) -> None:
         self.context.set_logical_state(TypeOfState.THINKING)
         # Command animazione "processing"
+        from robot_arduino.commands.mode_commands import SetProcessModeCommand
+        SetProcessModeCommand(self.context.robot_client).execute()
 
     def handle(self) -> None:
         reply_payload = self.context.think(self.user_text)

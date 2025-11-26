@@ -19,6 +19,8 @@ class SpeakingState(BrainState):
     def on_enter(self) -> None:
         self.context.set_logical_state(BrainStateEnum.SPEAKING)
         # Command "sto parlando"
+        from robot_arduino.commands.mode_commands import SetTalkModeCommand
+        SetTalkModeCommand(self.context.robot_client).execute()
 
     def handle(self) -> None:
         try:

@@ -11,6 +11,7 @@ from robot_arduino.services.tts_strategy.tts_service import TTSService
 
 from robot_arduino.states.base_state import BrainState
 from robot_arduino.states.idle_state import IdleState
+from robot_arduino.states.configuration_State import ConfigurationState
 
 # --- MODE COMMAND (LED ring) ---
 from robot_arduino.commands.mode_commands import (
@@ -69,7 +70,7 @@ class RobotBrain:
         self.logical_state: TypeOfState = TypeOfState.IDLE
 
         if initial_state is None:
-            initial_state = IdleState()
+            initial_state = ConfigurationState()
 
         self.transition_to(initial_state)
 
@@ -132,17 +133,37 @@ class RobotBrain:
             mood = mood_value
 
         # ------------------------------------------------------------
-        #       1) FACCIA IN BASE AL MOOD
+        #       1) FACCIA IN BASE AL CAMPO 'face'
         # ------------------------------------------------------------
-        if mood == VoiceMood.HAPPY:
+        face_str = reply_payload.get("face", "NEUTRAL")
+        if face_str == "HAPPY":
             SetHappyFaceCommand(self.robot_client).execute()
-        elif mood == VoiceMood.SAD:
+        elif face_str == "SAD":
             SetSadFaceCommand(self.robot_client).execute()
+        elif face_str == "ANGRY":
+            SetAngryFaceCommand(self.robot_client).execute()
+        elif face_str == "SURPRISE":
+            SetSurpriseFaceCommand(self.robot_client).execute()
+        elif face_str == "LOVE":
+            SetLoveFaceCommand(self.robot_client).execute()
         else:
             SetNeutralFaceCommand(self.robot_client).execute()
 
         # ------------------------------------------------------------
-        #       2) GESTURE IN BASE AL PAYLOAD
+        #       2) TTS: PARLARE (AVVIARE VOCE)
+        # ------------------------------------------------------------
+        if text:
+            # Nota: ElevenLabsTTSService (se stream=True) potrebbe essere bloccante o meno
+            # a seconda dell'implementazione. Se vogliamo gesture DURANTE il parlato,
+            # dovremmo lanciare il TTS in un thread o la gesture in un thread.
+            # Per ora seguiamo la richiesta: "una volta partita fa la gesture"
+            # Se tts_service.speak è bloccante, la gesture parte DOPO.
+            # Se vogliamo simultaneità, servirebbe threading.
+            # Assumiamo sequenziale per ora come da richiesta "poi le animazioni".
+            self.tts_service.speak(text, mood)
+
+        # ------------------------------------------------------------
+        #       3) GESTURE IN BASE AL PAYLOAD
         # ------------------------------------------------------------
         gesture = reply_payload.get("gesture")
 
@@ -152,14 +173,16 @@ class RobotBrain:
             DoNoGestureCommand(self.robot_client).execute()
         elif gesture == "SAD":
             DoSadGestureCommand(self.robot_client).execute()
-
-        # ------------------------------------------------------------
-        #       3) TTS: PARLARE
-        # ------------------------------------------------------------
-        if text:
-            self.tts_service.speak(text, mood)
+        elif gesture == "JOY":
+            DoJoyGestureCommand(self.robot_client).execute()
+        elif gesture == "STRONG_YES":
+            DoStrongYesGestureCommand(self.robot_client).execute()
+        elif gesture == "STRONG_NO":
+            DoStrongNoGestureCommand(self.robot_client).execute()
 
         # ------------------------------------------------------------
         #       4) TORNARE IN STANDBY (LED RING)
         # ------------------------------------------------------------
-        SetStandbyModeCommand(self.robot_client).execute()
+        # Questo viene fatto da IdleState.on_enter(), quindi qui potremmo rimuoverlo
+        # o lasciarlo per sicurezza. Lo rimuoviamo per evitare doppio comando.
+        # SetStandbyModeCommand(self.robot_client).execute()
