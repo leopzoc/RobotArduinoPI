@@ -14,7 +14,9 @@ class ListeningState(BrainState):
         self.context.set_logical_state(TypeOfState.LISTENING)
         # Command animazione "sto ascoltando"
         from robot_arduino.commands.mode_commands import SetListenModeCommand
+        from robot_arduino.commands.face_commands import SetNeutralFaceCommand
         SetListenModeCommand(self.context.robot_client).execute()
+        SetNeutralFaceCommand(self.context.robot_client).execute()
 
     def handle(self) -> None:
         from robot_arduino.states.thinking_state import ThinkingState
@@ -57,7 +59,7 @@ if __name__ == "__main__":
             # Usa il servizio reale
             # Nota: il metodo listen del brain di solito chiama recognizer.listen()
             # che a sua volta chiama listen_and_recognize() nella nostra implementazione
-            return self.recognizer.listen(timeout=timeout)
+            return self.recognizer.listen_and_recognize()
 
         def transition_to(self, state):
             print(f">> Transitioning to: {state}")

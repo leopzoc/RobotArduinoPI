@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import os
 import time
-from typing import Optional
+from typing import Optional, Callable
 
+import sys
+import os
+# Add project root to sys.path to allow running this script directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
 #a pagamento
 import azure.cognitiveservices.speech as speechsdk
@@ -145,7 +149,7 @@ class AzureTTSService(TTSService):
 
     # ---------- Metodo principale ----------
 
-    def speak(self, text: str, mood: VoiceMood) -> None:
+    def speak(self, text: str, mood: VoiceMood, on_start_audio: Optional[Callable[[], None]] = None) -> None:
         """
         Pronuncia il testo usando Azure TTS.
         Il `mood` viene tradotto in stile vocale, se possibile.
@@ -158,6 +162,11 @@ class AzureTTSService(TTSService):
 
         try:
             print(f"[AzureTTS] Synth: mood={mood.name}, text='{text}'")
+            
+            # Callback avvio audio (Azure è un po' black box, chiamiamo prima di speak_ssml_async)
+            if on_start_audio:
+                on_start_audio()
+
             result = self.synthesizer.speak_ssml_async(ssml).get()
 
             print("[AzureTTS] Result reason:", result.reason)

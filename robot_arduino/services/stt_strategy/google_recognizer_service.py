@@ -9,10 +9,34 @@ from speech_recognition import (
     Microphone,
     UnknownValueError,
     RequestError,
+    WaitTimeoutError,
 )
+
+import os
+import sys
+import contextlib
+import ctypes
+
+# Add project root to sys.path to allow running this script directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
 from robot_arduino.services.stt_strategy.recognizer_service import RecognizerService
 
+# Context manager per sopprimere stderr a livello C (ALSA warnings)
+@contextlib.contextmanager
+def no_alsa_error():
+    try:
+        asound = ctypes.cdll.LoadLibrary('libasound.so')
+        asound.snd_lib_error_set_handler(None)
+        yield
+    except OSError:
+        try:
+            asound = ctypes.cdll.LoadLibrary('libasound.so.2')
+            asound.snd_lib_error_set_handler(None)
+            yield
+        except OSError:
+            # Se non trova libasound, fa nulla
+            yield
 
 class GoogleRecognizerService(RecognizerService):
     """
@@ -27,8 +51,8 @@ class GoogleRecognizerService(RecognizerService):
     def __init__(
         self,
         language: str = "it-IT",
-        timeout: int = 5,
-        phrase_time_limit: int = 12,
+        timeout: int | None = None,
+        phrase_time_limit: int = 60,
         calibrazione_s: float = 0.8,
     ) -> None:
         super().__init__(language, timeout, phrase_time_limit, calibrazione_s)
@@ -37,35 +61,51 @@ class GoogleRecognizerService(RecognizerService):
 
         # Parametri per il VAD (start/stop automatico)
         self.recognizer.dynamic_energy_threshold = True
-        self.recognizer.pause_threshold = 0.6
+        self.recognizer.pause_threshold = 2.0
         self.recognizer.speech_threshold = 0.4
 
+        self.recognizer.speech_threshold = 0.4
+
+        # Inizializzazione Microfono e Calibrazione (una tantum)
+        with no_alsa_error():
+            self.mic = Microphone()
+
         print(f"[GoogleRecognizerService] Inizializzato per la lingua: {self.language}")
+        self._calibrate_once()
+
+    def _calibrate_once(self):
+        print("[GoogleRecognizerService] Calibrazione rumore (una tantum)...")
+        with self.mic as source:
+            self.recognizer.adjust_for_ambient_noise(source, duration=self.calibrazione_s)
+        print("[GoogleRecognizerService] Calibrazione completata.")
 
     # ---------- Metodi interni ----------
 
-    def _listen_once(self):
+    def _listen_once(self, timeout: float | None = None):
         """
         Ascolta UNA frase dal microfono e ritorna l'AudioData.
         """
-        with Microphone() as source:
-            print("[GoogleRecognizerService] Calibrazione rumore...")
-            self.recognizer.adjust_for_ambient_noise(
-                source,
-                duration=self.calibrazione_s,
-            )
-            print("[GoogleRecognizerService] Parla pure...")
-            audio = self.recognizer.listen(
-                source,
-                timeout=self.timeout,              # quanto aspetta che inizi a parlare
-                phrase_time_limit=self.phrase_time_limit,  # durata max frase
-            )
-            return audio
+        # Non ricreiamo il mic, usiamo self.mic
+        with self.mic as source:
+            # print("[GoogleRecognizerService] Parla pure...") # Opzionale, per meno spam
+            try:
+                audio = self.recognizer.listen(
+                    source,
+                    timeout=timeout if timeout is not None else self.timeout,
+                    phrase_time_limit=self.phrase_time_limit,
+                )
+                return audio
+            except WaitTimeoutError:
+                # Con timeout=None non dovrebbe succedere, ma gestiamo comunque
+                return None
 
     def _recognize_audio(self, audio) -> Optional[str]:
         """
         Converte l'audio in testo usando Google.
         """
+        if audio is None:
+            return None
+
         try:
             text = self.recognizer.recognize_google(audio, language=self.language)
             print("🗣:", text)
@@ -85,12 +125,14 @@ class GoogleRecognizerService(RecognizerService):
 
     # ---------- Implementazione Strategy ----------
 
-    def listen_and_recognize(self) -> Optional[str]:
+    def listen_and_recognize(self, timeout: float | None = None) -> Optional[str]:
         """
         Metodo esposto al resto del sistema:
         ascolta + riconosce + ritorna il testo o None.
         """
-        audio = self._listen_once()
+        audio = self._listen_once(timeout=timeout)
+        if audio is None:
+            return None
         return self._recognize_audio(audio)
 
 

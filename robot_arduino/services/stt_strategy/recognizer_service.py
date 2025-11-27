@@ -32,7 +32,7 @@ class RecognizerService(ABC):
         self.calibrazione_s = calibrazione_s
 
     @abstractmethod
-    def listen_and_recognize(self) -> Optional[str]:
+    def listen_and_recognize(self, timeout: float | None = None) -> Optional[str]:
         """
         Ascolta dal microfono e ritorna il testo riconosciuto,
         oppure None se non è stato capito nulla / errore.

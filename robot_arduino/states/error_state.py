@@ -16,7 +16,7 @@ class ErrorState(BrainState):
     def on_enter(self) -> None:
         self.context.set_logical_state(TypeOfState.ERROR)
         # Log error, LED rosso, ecc.
-        # print(f"RobotBrain in ErrorState: {self.error!r}")
+        print(f"RobotBrain in ErrorState: {self.error!r}")
 
     def handle(self) -> None:
         # Dopo un passo, torniamo in Idle (comportamento semplice)

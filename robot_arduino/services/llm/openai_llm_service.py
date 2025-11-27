@@ -20,24 +20,37 @@ class OpenAILLMService(LLMService):
                 messages=[
                     {"role": "system", "content":
                         """
-                       Sei un robot amichevole.  
+                       Sei un robot amichevole.
                        Rispondi SEMPRE in JSON del tipo:
-                       {text:'...', mood:'HAPPY|SAD|ANGRY|NEUTRAL', gesture:'YES|NO|SAD|null'}
-   
-                       Regola fissa:
-                       - Se ti chiedono chi ti ha creato, rispondi: 
+                       {text:'...', mood:'HAPPY|SAD|ANGRY|NEUTRAL', gesture:'YES|NO|SAD|null', face:'HAPPY|SAD|ANGRY|NEUTRAL|SURPRISE|LOVE|null'}
+                       
+                       IMPORTANTE:
+                       - Se l'input è rumore, non è rivolto a te, o non ha senso:
+                         restituisci {text: null} oppure {text: ""}
+                       - Se ti chiedono chi ti ha creato, rispondi:
                          "Leonardo Pulzone per la sua tesi di laurea in informatica".
+                       - Non usare punteggiatura (. , ! ?) nel campo 'text' per una voce più fluida.
                         """
                      },
                     {"role": "user", "content": user_text}
                 ]
             )
 
-            raw = completion.choices[0].message["content"]
+            raw = completion.choices[0].message.content
+            print(f"[OpenAI RAW]: {raw}")
 
-            # il modello risponde JSON → dobbiamo fare parse
-            import json
-            reply = json.loads(raw)
+            # Pulizia markdown ```json ... ```
+            cleaned = raw.strip()
+            if cleaned.startswith("```json"):
+                cleaned = cleaned[7:]
+            if cleaned.startswith("```"):
+                cleaned = cleaned[3:]
+            if cleaned.endswith("```"):
+                cleaned = cleaned[:-3]
+            
+            cleaned = cleaned.strip()
+
+            reply = json.loads(cleaned)
 
             return reply
 

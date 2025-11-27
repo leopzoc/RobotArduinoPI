@@ -3,7 +3,12 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-from typing import Optional, Iterable
+from typing import Optional, Iterable, Callable
+
+import sys
+import os
+# Add project root to sys.path to allow running this script directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
 from elevenlabs.client import ElevenLabs
 from elevenlabs import VoiceSettings
@@ -45,7 +50,7 @@ class ElevenLabsTTSService(TTSService):
 
     # --------- API pubblica ---------
 
-    def speak(self, text: str, mood: VoiceMood) -> None:
+    def speak(self, text: str, mood: VoiceMood, on_start_audio: Optional[Callable[[], None]] = None) -> None:
         """
         Genera e riproduce la voce ElevenLabs con il mood richiesto.
         Usa lo streaming per ridurre la latenza.
@@ -60,7 +65,11 @@ class ElevenLabsTTSService(TTSService):
             return
 
         print("[ELEVENLABS] Audio stream generato, provo stream()")
-        print("[ELEVENLABS] Audio stream generato, provo stream()")
+        
+        # Callback avvio audio (lo stream è pronto a partire)
+        if on_start_audio:
+            on_start_audio()
+
         try:
             # Usa implementazione custom mpv per minor latenza
             self._stream_audio_mpv(audio_stream)

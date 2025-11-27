@@ -1,6 +1,7 @@
 # robot_arduino/robot_brain.py
 from __future__ import annotations
 
+import time
 from typing import Optional, Any
 
 from robot_arduino.model.enums import BrainState as TypeOfState, VoiceMood
@@ -26,6 +27,9 @@ from robot_arduino.commands.gesture_commands import (
     DoYesGestureCommand,
     DoNoGestureCommand,
     DoSadGestureCommand,
+    DoJoyGestureCommand,
+    DoStrongYesGestureCommand,
+    DoStrongNoGestureCommand,
 )
 
 # --- FACE COMMAND ---
@@ -33,6 +37,9 @@ from robot_arduino.commands.face_commands import (
     SetHappyFaceCommand,
     SetNeutralFaceCommand,
     SetSadFaceCommand,
+    SetAngryFaceCommand,
+    SetLoveFaceCommand,
+    SetSurpriseFaceCommand,
 )
 
 
@@ -100,7 +107,10 @@ class RobotBrain:
         """
         ListeningState chiama questo metodo per usare il servizio STT.
         """
-        return self.recognizer.listen(timeout=timeout)
+        # Il timeout passato da IdleState (es. 3.0) viene ignorato se il servizio
+        # non lo supporta nel metodo listen_and_recognize.
+        # Per ora usiamo il default del servizio.
+        return self.recognizer.listen_and_recognize(timeout=timeout)
 
     def think(self, user_text: str) -> Optional[dict[str, Any]]:
         """
@@ -120,6 +130,7 @@ class RobotBrain:
         """
 
         # --- testo ---
+        print(f"[RobotBrain] SPEAK PAYLOAD: {reply_payload}")
         text = reply_payload.get("text", "") or ""
 
         # --- mood (stringa o enum) ---
@@ -153,17 +164,18 @@ class RobotBrain:
         #       2) TTS: PARLARE (AVVIARE VOCE)
         # ------------------------------------------------------------
         if text:
-            # Nota: ElevenLabsTTSService (se stream=True) potrebbe essere bloccante o meno
-            # a seconda dell'implementazione. Se vogliamo gesture DURANTE il parlato,
-            # dovremmo lanciare il TTS in un thread o la gesture in un thread.
-            # Per ora seguiamo la richiesta: "una volta partita fa la gesture"
-            # Se tts_service.speak è bloccante, la gesture parte DOPO.
-            # Se vogliamo simultaneità, servirebbe threading.
-            # Assumiamo sequenziale per ora come da richiesta "poi le animazioni".
-            self.tts_service.speak(text, mood)
+            # Callback per attivare i LED "Talking" solo quando parte l'audio
+            def on_audio_start():
+                print("[RobotBrain] Audio starting -> LED Talking Mode")
+                SetTalkModeCommand(self.robot_client).execute()
+
+            self.tts_service.speak(text, mood, on_start_audio=on_audio_start)
+            
+            # Pausa richiesta dall'utente prima della gesture
+            time.sleep(0.5)
 
         # ------------------------------------------------------------
-        #       3) GESTURE IN BASE AL PAYLOAD
+        #       3) GESTURE IN BASE AL PAYLOAD (DOPO IL TTS)
         # ------------------------------------------------------------
         gesture = reply_payload.get("gesture")
 

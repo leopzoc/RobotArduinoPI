@@ -7,6 +7,8 @@ from abc import ABC, abstractmethod
 from robot_arduino.model.enums import VoiceMood
 
 
+from typing import Callable, Optional
+
 class TTSService(ABC):
     """
     Strategy base per la sintesi vocale (TTS).
@@ -22,9 +24,13 @@ class TTSService(ABC):
         self.voice_name = voice_name
 
     @abstractmethod
-    def speak(self, text: str, mood: VoiceMood) -> None:
+    def speak(self, text: str, mood: VoiceMood, on_start_audio: Optional[Callable[[], None]] = None) -> None:
         """
         Pronuncia il testo con un certo "mood" vocale.
         Deve essere implementato dalle sottoclassi.
+        
+        :param text: Il testo da pronunciare
+        :param mood: L'emozione (VoiceMood)
+        :param on_start_audio: Callback opzionale da chiamare QUANDO INIZIA L'AUDIO (non prima della generazione)
         """
         raise NotImplementedError

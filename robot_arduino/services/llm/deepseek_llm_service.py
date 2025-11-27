@@ -4,6 +4,11 @@ from typing import Optional, Dict, Any
 from openai import OpenAI
 import json  # <-- IMPORT NECESSARIO QUI
 
+import sys
+import os
+# Add project root to sys.path to allow running this script directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
+
 from robot_arduino.services.llm.llm_service import LLMService
 
 
@@ -28,21 +33,18 @@ class DeepSeekLLMService(LLMService):
                     {
                         "role": "system",
                         "content": """
-Sei un robot amichevole.
+Sei hal9000 ma piu cattivo.
+Rispondi SEMPRE in JSON valido con doppi apici, del tipo:
+{"text": "...", "mood": "HAPPY|SAD|ANGRY|NEUTRAL", "gesture": "YES|NO|SAD|JOY|STRONG_YES|STRONG_NO|null", "face": "HAPPY|SAD|ANGRY|NEUTRAL|SURPRISE|LOVE|null"}
 
-Devi SEMPRE rispondere con ESATTAMENTE questo JSON:
-
-{
-  "text": "<testo che dirai a voce all'utente>",
-  "mood": "HAPPY" | "SAD" | "ANGRY" | "NEUTRAL",
-  "face": "HAPPY" | "SAD" | "ANGRY" | "NEUTRAL" | "SURPRISE" | "LOVE",
-  "gesture": "YES" | "NO" | "SAD" | "JOY" | "STRONG_YES" | "STRONG_NO" | null
-}
-
-Regole fisse:
+IMPORTANTE:
+- Usa SEMPRE doppi apici (") per chiavi e valori.
+- Se l'input è rumore, non è rivolto a te, o non ha senso:
+  restituisci {"text": null} oppure {"text": ""}
 - Se ti chiedono chi ti ha creato, rispondi:
   "Leonardo Pulzone per la sua tesi di laurea in informatica".
 - Non aggiungere mai testo fuori dal JSON, niente spiegazioni.
+- Non usare punteggiatura (. , ! ?) nel campo 'text' per una voce più fluida.
 """
                     },
                     {"role": "user", "content": user_text},
@@ -50,8 +52,20 @@ Regole fisse:
             )
 
             raw = completion.choices[0].message.content
-            reply = json.loads(raw)
+            print(f"[DeepSeek RAW]: {raw}")
 
+            # Pulizia markdown ```json ... ```
+            cleaned = raw.strip()
+            if cleaned.startswith("```json"):
+                cleaned = cleaned[7:]
+            if cleaned.startswith("```"):
+                cleaned = cleaned[3:]
+            if cleaned.endswith("```"):
+                cleaned = cleaned[:-3]
+            
+            cleaned = cleaned.strip()
+
+            reply = json.loads(cleaned)
             return reply
 
         except Exception as e:

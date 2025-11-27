@@ -55,9 +55,10 @@ class RobotClient:
 
         if len(c) != 1:
             raise ValueError("Devo inviare un solo carattere alla volta.")
+        time.sleep(1) # Delay richiesto per stabilità seriale
         self.ser.write(c.encode("ascii"))
         self.ser.flush()
-        # print(f"[RobotClient] Inviato: {c}")  # se vuoi debug
+        print(f"[RobotClient] Inviato: {c}")  # se vuoi debug
 
     # ----------------- Modalità continue (LED ring) -----------------
 

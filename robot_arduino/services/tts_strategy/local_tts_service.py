@@ -1,10 +1,16 @@
+```python
 # robot_arduino/services/tts_strategy/local_tts_service.py
 
 from __future__ import annotations
 
 from linecache import clearcache
 from os import waitpid
-from typing import Optional, Any
+from typing import Optional, Any, Callable
+
+import sys
+import os
+# Add project root to sys.path to allow running this script directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../')))
 
 try:
     import pyttsx3
@@ -46,7 +52,7 @@ class LocalTTSService(TTSService):
     def _debug_print(self, text: str) -> None:
         print(f"[LOCAL TTS] {text}")
 
-    def speak(self, text: str, mood: Any) -> None:
+    def speak(self, text: str, mood: Any, on_start_audio: Optional[Callable[[], None]] = None) -> None:
         """
         Pronuncia il testo in locale.
         Il parametro `mood` è accettato ma IGNORATO (voce sempre neutra).
@@ -61,6 +67,10 @@ class LocalTTSService(TTSService):
         if not self._engine:
             # pyttsx3 non disponibile → mi fermo qui
             return
+
+        # Callback avvio audio (in locale è quasi immediato, ma lo chiamiamo per coerenza)
+        if on_start_audio:
+            on_start_audio()
 
         # Nessun cambio di rate/volume in base al mood → voce neutra
         self._engine.say(text)
