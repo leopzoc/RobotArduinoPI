@@ -1,1 +1,13 @@
 /.venv/
+/venv/
+/venv_chatterbox/
+__pycache__/
+*.pyc
+*.log
+server_log.txt
+.idea/
+.vscode/
+*.swp
+.DS_Store
+asset/
+robot_arduino/models/

@@ -34,3 +34,10 @@ class TTSService(ABC):
         :param on_start_audio: Callback opzionale da chiamare QUANDO INIZIA L'AUDIO (non prima della generazione)
         """
         raise NotImplementedError
+
+    def cleanup(self) -> None:
+        """
+        Esegue operazioni di pulizia (es. chiusura processi, socket, ecc.)
+        prima della chiusura dell'applicazione.
+        """
+        pass
